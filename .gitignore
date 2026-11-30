@@ -1,0 +1,5 @@
+firmware/include/secrets.h
+firmware/.pio/
+*.db
+__pycache__/
+.pytest_cache/

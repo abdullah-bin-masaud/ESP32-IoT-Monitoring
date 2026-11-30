@@ -1,0 +1,41 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r server/requirements.txt
+      - name: API, ingest and alert-rule tests
+        working-directory: server
+        run: pytest -q
+  firmware-logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host unit tests (g++, ASan, UBSan)
+        working-directory: firmware
+        run: g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Ilib/telemetry test_host/test_telemetry.cpp lib/telemetry/telemetry.cpp -o tt && ./tt
+  firmware-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - name: Build ESP32 firmware
+        working-directory: firmware
+        run: pio run
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

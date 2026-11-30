@@ -1,0 +1,28 @@
+# Full stack: Mosquitto broker + monitoring server (+ optional simulator).
+#   docker compose up --build                         -> dashboard on http://localhost:8000
+#   docker compose --profile demo up --build          -> also starts 4 simulated nodes
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt-data:/mosquitto/data
+  server:
+    build: ./server
+    environment:
+      MQTT_HOST: mosquitto
+      OFFLINE_AFTER_S: "30"
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
+    ports: ["8000:8000"]
+    volumes: [db-data:/data]
+    depends_on: [mosquitto]
+  simulator:
+    profiles: [demo]
+    image: python:3.12-slim
+    command: sh -c "pip install -q paho-mqtt && python /sim/device_sim.py --broker mosquitto"
+    volumes: [./simulator:/sim:ro]
+    depends_on: [mosquitto]
+volumes:
+  mqtt-data:
+  db-data:

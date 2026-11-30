@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IoT Monitor</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">IoT Monitor</div>
+    <div class="kpis">
+      <span><b id="k-online">-</b> nodes online</span>
+      <span><b id="k-alerts">-</b> active alerts</span>
+      <span id="k-link" class="pill">connecting…</span>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Nodes</h2>
+      <div id="nodes" class="grid"></div>
+    </section>
+    <section id="detail" hidden>
+      <div class="detail-head">
+        <h2 id="d-title"></h2>
+        <form id="limits">
+          <label>High °C <input name="temp_high" type="number" step="0.5" /></label>
+          <label>Low °C <input name="temp_low" type="number" step="0.5" /></label>
+          <label>RH % <input name="rh_high" type="number" step="1" /></label>
+          <button>Save limits</button><span id="l-msg"></span>
+        </form>
+      </div>
+      <div class="charts">
+        <figure><figcaption>Temperature (°C), last 30 min</figcaption><svg id="c-temp" viewBox="0 0 600 180"></svg></figure>
+        <figure><figcaption>Humidity (%RH), last 30 min</figcaption><svg id="c-rh" viewBox="0 0 600 180"></svg></figure>
+      </div>
+    </section>
+    <section>
+      <h2>Alerts</h2>
+      <div class="tablewrap"><table><thead><tr><th>Status</th><th>Node</th><th>Type</th><th>Message</th><th>Started</th><th>Cleared</th></tr></thead>
+        <tbody id="alerts"></tbody></table></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
